@@ -1,0 +1,4 @@
+-   Everything has to be DSVGO compliant.
+-   When new data is getting added it has to be exportable for each user(DSGVO)
+-   always use the latest version of laravel. Read the docs.
+-   docs avalabile at /.github/copilot-instructions.md
