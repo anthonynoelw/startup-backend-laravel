@@ -1,5 +1,6 @@
--   Everything has to be DSVGO compliant.
--   When new data is getting added it has to be exportable for each user(DSGVO)
--   always use the latest version of laravel. Read the docs.
--   docs avalabile at /.github/copilot-instructions.md
--   bevor any action always look into the official documenation using boost mcp server
+- Everything has to be DSVGO compliant.
+- When new data is getting added it has to be exportable for each user(DSGVO)
+- always use the latest version of laravel. Read the docs.
+- docs avalabile at /.github/copilot-instructions.md
+- bevor any action always look into the official documenation using boost mcp server
+- ddev prefix must be used (ddev npm run build)
