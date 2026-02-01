@@ -2,9 +2,9 @@
 
 Generate API documentation for your Laravel project automatically.
 
-- Run: `ddev php artisan scramble:generate`
+- Run: `ddev php artisan scramble:analyze`
 - Docs will be generated in `public/docs` (default).
-- Open `/docs` in your browser to view the documentation.
+- Open `/docs/api` in your browser to view the documentation.
 - Customize output via config in `config/scramble.php` if needed.
 
 # boost mcp
