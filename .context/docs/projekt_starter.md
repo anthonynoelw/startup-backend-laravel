@@ -31,7 +31,7 @@
 - Install spatie/laravel-permission: `composer require spatie/laravel-permission`
 - Publish config: `php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvider"`
 - Create and run seeders for roles/permissions
-- Install Sanctum: `composer require laravel/sanctum`, `php artisan vendor:publish --provider="Laravel\Sanctum\SanctumServiceProvider"`
+- Install Sanctum: `ddev php artisan install:api`,
 - Add 2FA and throttle as needed
 - Configure guards and middleware for API/admin separation
 
