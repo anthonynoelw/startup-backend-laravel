@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use App\Enums\RoleEnum;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
 
@@ -14,6 +15,8 @@ class UserInfolist
                 TextEntry::make('name'),
                 TextEntry::make('email')
                     ->label('Email address'),
+                TextEntry::make('role')
+                    ->formatStateUsing(fn ($state) => $state instanceof RoleEnum ? $state->label() : (RoleEnum::tryFrom($state)?->label() ?? $state)),
                 TextEntry::make('email_verified_at')
                     ->dateTime()
                     ->placeholder('-'),

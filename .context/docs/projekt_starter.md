@@ -30,14 +30,20 @@
 
 - Install spatie/laravel-permission: `composer require spatie/laravel-permission`
 - Publish config: `php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvider"`
+- SKIPPED PERMISSIONS SINCE WE CAN ADD LATER AND I DONT HAVE A USE CASE RIGHT NOW
 - Create and run seeders for roles/permissions
-- Install Sanctum: `ddev php artisan install:api`,
+- Install Sanctum: `ddev php artisan install:api`, DONE
 - Add 2FA and throttle as needed
 - Configure guards and middleware for API/admin separation
 
+**Authorization: Gates vs Middleware**
+
+- **Why both:** Gates express authorization logic ("can this user do X?") and are ideal for checks inside controllers, policies, or UI actions. Middleware enforces access at the routing level (blocks before the controller runs) and is convenient for protecting whole route groups or panel routes.
+- **Recommended:** register Gates in `app/Providers/AuthServiceProvider.php` for fine‑grained checks and implement a small `EnsureRole` middleware (or use middleware aliases) to protect route groups / the Filament panel. Use middleware for coarse route-level protection and Gates for per-action or policy checks.
+
 ### 6. API Versioning & Internationalization
 
-- Group API routes under `/v1` in `routes/api.php`
+- Group API routes under `/v1` in `routes/api.php` DONE
 - Enable localization: set `locale`, `fallback_locale`, `faker_locale` in `config/app.php`
 - Create `/lang/en`, `/lang/de` etc. with message files
 - Implement locale negotiation middleware

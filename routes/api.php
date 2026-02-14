@@ -7,12 +7,6 @@ use Illuminate\Validation\ValidationException;
 use App\Models\User;
 
 Route::prefix('v1')->middleware('throttle:api')->group(function () {
-    Route::middleware('auth:sanctum')->group(function () {
-        Route::get('/user', function (Request $request) {
-            return $request->user();
-        });
-    });
-
     Route::post('/login', function (Request $request) {
         $request->validate([
             'email' => 'required|email',
@@ -26,6 +20,12 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
             ]);
         }
         return ['token' => $user->createToken($request->device_name)->plainTextToken];
+    });  
+
+    Route::middleware(['auth:sanctum', 'role:admin,editor,user'])->group(function () {
+        Route::get('/user', function (Request $request) {
+            return $request->user();
+        });
     });
 });
 

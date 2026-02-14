@@ -1,0 +1,64 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\RoleEnum;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class ApiRoleAccessTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->artisan('migrate', ['--force' => true]);
+    }
+
+    public function test_unauthenticated_cannot_access_protected_api(): void
+    {
+        $response = $this->getJson('/api/v1/user');
+
+        $response->assertStatus(401);
+    }
+
+    public function test_authenticated_user_with_role_can_access_protected_api(): void
+    {
+        $user = User::factory()->create(['role' => RoleEnum::User]);
+
+        Sanctum::actingAs($user);
+
+        $response = $this->getJson('/api/v1/user');
+
+        $response->assertStatus(200)
+            ->assertJsonPath('id', $user->id)
+            ->assertJsonPath('email', $user->email);
+    }
+
+    public function test_authenticated_editor_can_access_protected_api(): void
+    {
+        $editor = User::factory()->create(['role' => RoleEnum::Editor]);
+
+        Sanctum::actingAs($editor);
+
+        $response = $this->getJson('/api/v1/user');
+
+        $response->assertStatus(200)
+            ->assertJsonPath('id', $editor->id);
+    }
+
+    public function test_authenticated_admin_can_access_protected_api(): void
+    {
+        $admin = User::factory()->create(['role' => RoleEnum::Admin]);
+
+        Sanctum::actingAs($admin);
+
+        $response = $this->getJson('/api/v1/user');
+
+        $response->assertStatus(200)
+            ->assertJsonPath('id', $admin->id);
+    }
+}

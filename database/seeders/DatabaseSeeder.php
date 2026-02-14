@@ -17,10 +17,6 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'rene.zehl@ayatmedia.de',
-            'password' => bcrypt('11111111'),
-        ]);
+        $this->call(RoleSeeder::class);
     }
 }
