@@ -39,7 +39,7 @@
 **Authorization: Gates vs Middleware**
 
 - **Why both:** Gates express authorization logic ("can this user do X?") and are ideal for checks inside controllers, policies, or UI actions. Middleware enforces access at the routing level (blocks before the controller runs) and is convenient for protecting whole route groups or panel routes.
-- **Recommended:** register Gates in `app/Providers/AuthServiceProvider.php` for fine‑grained checks and implement a small `EnsureRole` middleware (or use middleware aliases) to protect route groups / the Filament panel. Use middleware for coarse route-level protection and Gates for per-action or policy checks.
+- **Implemented:** Gates in `app/Providers/AuthServiceProvider.php` (is-admin, is-editor, is-user) for fine‑grained checks. `RoleMiddleware` (alias `role`) protects route groups (e.g. `role:admin,editor`). Filament panel access is controlled via `FilamentUser::canAccessPanel()` on the User model (Admin and Editor allowed). API routes (e.g. GET `/api/v1/user`) use `auth:sanctum` and `role:admin,editor,user`. Use middleware for coarse route-level protection and Gates for per-action or policy checks.
 
 ### 6. API Versioning & Internationalization
 

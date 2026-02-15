@@ -86,6 +86,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Available Locales
+    |--------------------------------------------------------------------------
+    |
+    | The available locales list determines which languages are supported
+    | by your application for locale negotiation. When a request is made
+    | with an Accept-Language header, the middleware will match against
+    | this list to determine the appropriate locale to use.
+    |
+    */
+
+    'available_locales' => ['en', 'de'],
+
+    /*
+    |--------------------------------------------------------------------------
     | Encryption Key
     |--------------------------------------------------------------------------
     |
