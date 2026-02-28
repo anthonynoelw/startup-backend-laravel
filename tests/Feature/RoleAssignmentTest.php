@@ -30,7 +30,8 @@ class RoleAssignmentTest extends TestCase
     {
         $user = User::factory()->create(['role' => RoleEnum::User]);
 
-        $user->update(['role' => RoleEnum::Admin]);
+        $user->role = RoleEnum::Admin;
+        $user->save();
 
         $this->assertTrue($user->fresh()->isAdmin());
     }
