@@ -3,7 +3,7 @@
 use App\Http\Controllers\RestoreAccountController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/login', fn () => 'hello')->name('login');
+Route::get('/login', fn() => redirect('/'))->name('login');
 
 Route::middleware('throttle:web')->group(function () {
     Route::get('/', function () {
