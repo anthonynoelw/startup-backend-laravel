@@ -29,3 +29,13 @@ Common DDEV commands and examples for local development.
 - Run frontend dev build inside the container: `ddev npm run dev`
 
 Tip: If you change configuration files (e.g. `.ddev/config.yaml`), run `ddev restart` to apply them.
+
+# Schedule
+
+- ddev php artisan schedule:list
+- ddev artisan queue:work
+    - is currently used for email sending
+
+# Tests
+
+- ddev artisan test --compact

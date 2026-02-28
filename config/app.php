@@ -137,4 +137,20 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Model Pruning Configuration
+    |--------------------------------------------------------------------------
+    |
+    | These settings control automatic pruning of soft-deleted models.
+    | Soft-deleted records will be permanently deleted after the specified
+    | number of days. This is important for GDPR compliance and data retention.
+    |
+    */
+
+    'prune' => [
+        'soft_deleted_after_days' => (int) env('MODEL_PRUNE_SOFT_DELETED_AFTER_DAYS', 30),
+        'warning_days_before_deletion' => (int) env('MODEL_PRUNE_WARNING_DAYS_BEFORE_DELETION', 7),
+    ],
+
 ];

@@ -31,5 +31,11 @@ Route::prefix('v1')->middleware(['throttle:api', 'language.negotiate'])->group(f
         Route::get('/user', function (Request $request) {
             return $request->user();
         });
+
+        // Account management endpoints
+        Route::prefix('user/account')->group(function () {
+            Route::delete('/', [\App\Http\Controllers\Api\V1\UserAccountController::class, 'destroy']);
+            Route::get('/status', [\App\Http\Controllers\Api\V1\UserAccountController::class, 'status']);
+        });
     });
 });

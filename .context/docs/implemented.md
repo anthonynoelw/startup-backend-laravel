@@ -1,0 +1,62 @@
+## Project Setup Blocks
+
+### 1. Core & Environment
+
+- DDEV setup
+- Install Laravel
+- Initialize git
+- Redis
+
+### 2. Laravel Boost & Docs
+
+- Laravel Boost
+- dedoc/scramble for API docs
+
+### 3. Frontend Stack
+
+**Frontend Stack (Admin Only)**
+
+- Vite and Tailwind are configured
+- Install dependencies: `ddev npm install && ddev npm install vite --save-dev`
+- Start dev server: `ddev npm run dev`
+
+> Note: Vite must be installed as a local dev dependency (not just globally) for Laravel to find it. If you see a 'Cannot find package vite' error, run `ddev npm install vite --save-dev` and try again.
+
+### 4. Admin Panel
+
+- Filament
+- Soft-delete support in Users resource (TrashedFilter, Restore, Force Delete actions)
+
+### 5. User Management & Auth
+
+- seeders for roles/permissions
+- Sanctum
+- throttle
+- guards and middleware for API/admin separation
+
+#### Account Deletion
+
+- Deletion through API (`DELETE /api/v1/user/account`)
+- Users are soft deleted
+- Users get pruned after configurable retention (`MODEL_PRUNE_SOFT_DELETED_AFTER_DAYS`, default 30)
+- Confirmation email sent on deletion
+- Warning email sent N days before pruning (`MODEL_PRUNE_WARNING_DAYS_BEFORE_DELETION`, default 7), through scheduling
+- Emails contain restoration link to browser restore page (`/account/restore`)
+- Restore via web page only (no API restore route)
+- Queue worker required for emails (`php artisan queue:work`)
+
+### 6. API Versioning & Internationalization
+
+- Api Versioning
+- Negotiate (through middleware) app locale (language) if specific language is in header
+- Language files implemented
+
+> **See:** [.context/docs/add_language.md](.context/docs/add_language.md) — i18n implementation and how to add a language
+
+### 7. Model Architecture
+
+- ULIDs
+- SoftDeletes with Pruning
+- Configure pruning
+
+> **See:** [.context/docs/model_information.md](.context/docs/model_information.md) — ULID and soft-delete patterns for new models

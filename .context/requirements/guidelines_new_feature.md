@@ -4,3 +4,4 @@
 - docs avalabile at /.github/copilot-instructions.md
 - bevor any action always look into the official documenation using boost mcp server
 - ddev prefix must be used (ddev npm run build)
+- when builidng email templates insert "{{-- blade-formatter-disable --}}" at the top of the file
