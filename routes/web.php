@@ -15,7 +15,4 @@ Route::middleware('throttle:web')->group(function () {
     Route::post('/account/restore', [RestoreAccountController::class, 'store'])
         ->middleware('throttle:login')
         ->name('account.restore.store');
-
-    // used in tests
-    Route::middleware(['auth', 'role:admin'])->get('/admin-only', fn () => response('OK', 200));
 });

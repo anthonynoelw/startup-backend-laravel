@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class RoleMiddlewareTest extends TestCase
@@ -15,8 +16,10 @@ class RoleMiddlewareTest extends TestCase
     {
         parent::setUp();
 
-        // Ensure role column exists
         $this->artisan('migrate', ['--force' => true]);
+
+        Route::middleware(['web', 'auth', 'role:admin'])
+            ->get('/admin-only', fn () => response('OK', 200));
     }
 
     public function test_admin_can_access_filament_panel(): void
