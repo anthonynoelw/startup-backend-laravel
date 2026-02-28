@@ -30,7 +30,7 @@ class RoleSeeder extends Seeder
             ['email' => 'editor@example.com'],
             [
                 'name' => 'Editor User',
-                'password' => bcrypt('password'),
+                'password' => bcrypt('11111111'),
                 'role' => RoleEnum::Editor,
             ]
         );
@@ -39,7 +39,7 @@ class RoleSeeder extends Seeder
             ['email' => 'user@example.com'],
             [
                 'name' => 'Regular User',
-                'password' => bcrypt('password'),
+                'password' => bcrypt('11111111'),
                 'role' => RoleEnum::User,
             ]
         );
