@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\PersonalAccessToken;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,17 +24,27 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // API limiter (per IP)
+        Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+
+        $this->configureRateLimiting();
+    }
+
+    private function configureRateLimiting(): void
+    {
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(120)->by($request->ip());
         });
 
-        // Web limiter (per IP) — for public web routes
         RateLimiter::for('web', function (Request $request) {
             return Limit::perMinute(120)->by($request->ip());
         });
 
-        // Filament (admin) limiter keyed by user id with IP fallback
+        RateLimiter::for('login', function (Request $request) {
+            $email = strtolower((string) $request->input('email'));
+
+            return Limit::perMinute(5)->by($email.'|'.$request->ip());
+        });
+
         RateLimiter::for('filament', function (Request $request) {
             return Limit::perMinute(120)->by($request->user()?->id ?: $request->ip());
         });

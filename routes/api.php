@@ -25,7 +25,7 @@ Route::prefix('v1')->middleware(['throttle:api', 'language.negotiate'])->group(f
             'token' => $user->createToken($request->device_name)->plainTextToken,
             'message' => __('Login successful'),
         ];
-    });
+    })->middleware('throttle:login');
 
     Route::middleware(['auth:sanctum', 'role:'.implode(',', RoleEnum::values())])->group(function () {
         Route::get('/user', function (Request $request) {

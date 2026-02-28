@@ -30,7 +30,7 @@
 ### 5. User Management & Auth
 
 - seeders for roles/permissions
-- Sanctum
+- Sanctum (tokens use ULIDs via custom `PersonalAccessToken` model)
 - throttle
 - guards and middleware for API/admin separation
 
@@ -55,7 +55,7 @@
 
 ### 7. Model Architecture
 
-- ULIDs
+- ULIDs on all models including `personal_access_tokens`
 - SoftDeletes with Pruning
 - Configure pruning
 
