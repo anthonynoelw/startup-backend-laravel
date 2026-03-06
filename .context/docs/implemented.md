@@ -26,6 +26,7 @@
 
 - Filament
 - Soft-delete support in Users resource (TrashedFilter, Restore, Force Delete actions)
+- UserPolicy for role-based authorization: Admins manage all users and roles; Editors manage non-Admin users only; prevents privilege escalation
 
 ### 5. User Management & Auth
 
@@ -33,6 +34,16 @@
 - Sanctum (tokens use ULIDs via custom `PersonalAccessToken` model)
 - throttle
 - guards and middleware for API/admin separation
+
+#### Rate limiting
+
+Configured in [app/Providers/AppServiceProvider.php](app/Providers/AppServiceProvider.php):
+
+- **api** — 120/min by user ID or IP. Used on API routes (`routes/api.php`).
+- **web** — 120/min by user ID or IP. Used on web routes (`routes/web.php`).
+- **filament** — 120/min by user ID or IP. Used by the Filament panel.
+- **auth-attempts** — 5/min and 15/h per IP, 5/min and 15/h per email when present. Used for API login and web account restore.
+- Rate limiting improvements: API login validated via `LoginRequest` Form Request; email normalized (trim + lower) in limiter and controller; auth-attempts key prefixes defined as private constants in `AppServiceProvider`; tests for IP-only (no email) and case-insensitive email bucket.
 
 #### Account Deletion
 
