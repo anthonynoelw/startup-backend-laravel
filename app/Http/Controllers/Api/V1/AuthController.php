@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\LoginRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -30,6 +31,26 @@ class AuthController extends Controller
         return response()->json([
             'token' => $user->createToken($validated['device_name'])->plainTextToken,
             'message' => __('Login successful'),
+        ]);
+    }
+
+    /**
+     * Check if the current token is valid. Returns 200 if valid; 401 if missing or expired.
+     */
+    public function check(Request $request): JsonResponse
+    {
+        return response()->json(['valid' => true]);
+    }
+
+    /**
+     * Revoke the current access token (logout).
+     */
+    public function destroy(Request $request): JsonResponse
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'message' => __('Logged out successfully'),
         ]);
     }
 }
