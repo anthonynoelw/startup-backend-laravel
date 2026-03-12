@@ -39,3 +39,13 @@ Tip: If you change configuration files (e.g. `.ddev/config.yaml`), run `ddev res
 # Tests
 
 - ddev artisan test --compact
+
+# Cache
+
+### redis cache
+
+- ddev redis-cli FLUSHDB
+
+### laravel cache
+
+- ddev artisan cache:clear

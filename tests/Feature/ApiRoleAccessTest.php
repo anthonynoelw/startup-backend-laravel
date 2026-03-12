@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -16,11 +18,17 @@ class ApiRoleAccessTest extends TestCase
     {
         parent::setUp();
         $this->artisan('migrate', ['--force' => true]);
+
+        Route::prefix('api/v1')
+            ->middleware(['throttle:api', 'language.negotiate', 'auth:sanctum', 'role:'.implode(',', RoleEnum::values())])
+            ->group(function (): void {
+                Route::get('/test/role-protected', fn (Request $request) => $request->user());
+            });
     }
 
     public function test_unauthenticated_cannot_access_protected_api(): void
     {
-        $response = $this->getJson('/api/v1/user');
+        $response = $this->getJson('/api/v1/test/role-protected');
 
         $response->assertStatus(401);
     }
@@ -31,7 +39,7 @@ class ApiRoleAccessTest extends TestCase
 
         Sanctum::actingAs($user);
 
-        $response = $this->getJson('/api/v1/user');
+        $response = $this->getJson('/api/v1/test/role-protected');
 
         $response->assertStatus(200)
             ->assertJsonPath('id', $user->id)
@@ -44,7 +52,7 @@ class ApiRoleAccessTest extends TestCase
 
         Sanctum::actingAs($editor);
 
-        $response = $this->getJson('/api/v1/user');
+        $response = $this->getJson('/api/v1/test/role-protected');
 
         $response->assertStatus(200)
             ->assertJsonPath('id', $editor->id);
@@ -56,7 +64,7 @@ class ApiRoleAccessTest extends TestCase
 
         Sanctum::actingAs($admin);
 
-        $response = $this->getJson('/api/v1/user');
+        $response = $this->getJson('/api/v1/test/role-protected');
 
         $response->assertStatus(200)
             ->assertJsonPath('id', $admin->id);
