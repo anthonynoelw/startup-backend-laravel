@@ -49,3 +49,7 @@ Tip: If you change configuration files (e.g. `.ddev/config.yaml`), run `ddev res
 ### laravel cache
 
 - ddev artisan cache:clear
+
+# pint
+
+- in project root run :vendor/bin/pint --dirty (no ddev required)

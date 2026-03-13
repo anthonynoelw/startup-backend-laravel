@@ -34,6 +34,8 @@
 - Sanctum (tokens use ULIDs via custom `PersonalAccessToken` model)
 - throttle
 - guards and middleware for API/admin separation
+- added forgot password using Laravel built-in password broker (`Password::sendResetLink`)
+    - reset password via email link to browser
 
 #### Rate limiting
 
@@ -71,3 +73,7 @@ Configured in [app/Providers/AppServiceProvider.php](app/Providers/AppServicePro
 - Configure pruning
 
 > **See:** [.context/docs/model_information.md](.context/docs/model_information.md) — ULID and soft-delete patterns for new models
+
+### Event Listeners
+
+- On password reset, all Sanctum tokens are revoked via `RevokeTokensOnPasswordReset` event listener (fires on `Illuminate\Auth\Events\PasswordReset`).

@@ -6,3 +6,8 @@
 - ddev prefix must be used (ddev npm run build)
 - when builidng email templates insert "{{-- blade-formatter-disable --}}" at the top of the file
 - after compleeting add a small descriptive note to [.context/docs/implemented.md]
+- error messages always have to be generic and arent allowed to give users additional information. for instance \_\_('If your email exists in our system, a password reset link has been sent.')
+- translation strings should be handeled [.context/docs/add_language.md]
+- new routes have to get the appropriate throttle
+- if things are unclear use the user bevor starting to genereate code
+- for password validation always use Password::defaults() ; use Illuminate\Validation\Rules\Password;
