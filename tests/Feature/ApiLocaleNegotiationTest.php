@@ -175,6 +175,21 @@ class ApiLocaleNegotiationTest extends TestCase
         $this->assertEquals('Login successful', $response->json('message'));
     }
 
+    public function test_forgot_password_message_in_german(): void
+    {
+        $response = $this->postJson('/api/v1/forgot-password', [
+            'email' => 'unknown@example.com',
+        ], [
+            'Accept-Language' => 'de',
+        ]);
+
+        $response->assertOk();
+        $this->assertEquals(
+            'Wenn Ihre E-Mail-Adresse in unserem System existiert, wurde ein Link zum Zurücksetzen des Passworts gesendet.',
+            $response->json('message')
+        );
+    }
+
     public function test_complex_accept_language_header_parsing(): void
     {
         $response = $this->postJson('/api/v1/login', [

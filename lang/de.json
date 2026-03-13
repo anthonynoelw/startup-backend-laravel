@@ -20,5 +20,14 @@
     "You have :count new messages": "Sie haben :count neue Nachrichten",
     "Profile updated successfully": "Profil erfolgreich aktualisiert",
     "Something went wrong": "Etwas ist schiefgelaufen",
-    "Please try again": "Bitte versuchen Sie es erneut"
+    "Please try again": "Bitte versuchen Sie es erneut",
+    "If your email exists in our system, a password reset link has been sent.": "Wenn Ihre E-Mail-Adresse in unserem System existiert, wurde ein Link zum Zurücksetzen des Passworts gesendet.",
+    "Enter your email and choose a new password.": "Geben Sie Ihre E-Mail-Adresse ein und wählen Sie ein neues Passwort.",
+    "Reset Password": "Passwort zurücksetzen",
+    "The reset token is required.": "Das Zurücksetzen-Token ist erforderlich.",
+    "The email field is required.": "Das E-Mail-Feld ist erforderlich.",
+    "Please provide a valid email address.": "Bitte geben Sie eine gültige E-Mail-Adresse an.",
+    "The password field is required.": "Das Passwortfeld ist erforderlich.",
+    "The password confirmation does not match.": "Die Passwortbestätigung stimmt nicht überein.",
+    "The password confirmation field is required.": "Das Passwortbestätigungsfeld ist erforderlich."
 }

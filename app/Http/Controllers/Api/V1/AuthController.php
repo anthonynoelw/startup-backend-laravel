@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\ForgotPasswordRequest;
 use App\Http\Requests\Api\V1\LoginRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -40,6 +42,22 @@ class AuthController extends Controller
     public function check(Request $request): JsonResponse
     {
         return response()->json(['valid' => true]);
+    }
+
+    /**
+     * Send a password reset link if the provided email exists.
+     */
+    public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
+    {
+        $validated = $request->validated();
+
+        Password::sendResetLink([
+            'email' => strtolower(trim($validated['email'])),
+        ]);
+
+        return response()->json([
+            'message' => __('If your email exists in our system, a password reset link has been sent.'),
+        ]);
     }
 
     /**

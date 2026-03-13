@@ -20,5 +20,14 @@
     "You have :count new messages": "You have :count new messages",
     "Profile updated successfully": "Profile updated successfully",
     "Something went wrong": "Something went wrong",
-    "Please try again": "Please try again"
+    "Please try again": "Please try again",
+    "If your email exists in our system, a password reset link has been sent.": "If your email exists in our system, a password reset link has been sent.",
+    "Enter your email and choose a new password.": "Enter your email and choose a new password.",
+    "Reset Password": "Reset Password",
+    "The reset token is required.": "The reset token is required.",
+    "The email field is required.": "The email field is required.",
+    "Please provide a valid email address.": "Please provide a valid email address.",
+    "The password field is required.": "The password field is required.",
+    "The password confirmation does not match.": "The password confirmation does not match.",
+    "The password confirmation field is required.": "The password confirmation field is required."
 }
