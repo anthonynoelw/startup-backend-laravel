@@ -29,5 +29,7 @@
     "Please provide a valid email address.": "Please provide a valid email address.",
     "The password field is required.": "The password field is required.",
     "The password confirmation does not match.": "The password confirmation does not match.",
-    "The password confirmation field is required.": "The password confirmation field is required."
+    "The password confirmation field is required.":     "The password confirmation field is required.",
+    "Registration successful": "Registration successful",
+    "Registration failed. Please try again.": "Registration failed. Please try again."
 }

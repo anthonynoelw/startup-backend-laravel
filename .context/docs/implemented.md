@@ -36,6 +36,7 @@
 - guards and middleware for API/admin separation
 - added forgot password using Laravel built-in password broker (`Password::sendResetLink`)
     - reset password via email link to browser
+- register API (`POST /api/v1/register`): creates user with `RoleEnum::User`, returns Sanctum token; uses `RegisterRequest` with `Password::defaults()`, `throttle:auth-attempts`; generic error when email exists (DSGVO-compliant)
 
 #### Rate limiting
 
@@ -44,7 +45,7 @@ Configured in [app/Providers/AppServiceProvider.php](app/Providers/AppServicePro
 - **api** — 120/min by user ID or IP. Used on API routes (`routes/api.php`).
 - **web** — 120/min by user ID or IP. Used on web routes (`routes/web.php`).
 - **filament** — 120/min by user ID or IP. Used by the Filament panel.
-- **auth-attempts** — 5/min and 15/h per IP, 5/min and 15/h per email when present. Used for API login and web account restore.
+- **auth-attempts** — 5/min and 15/h per IP, 5/min and 15/h per email when present. Used for API login, register, and web account restore.
 - Rate limiting improvements: API login validated via `LoginRequest` Form Request; email normalized (trim + lower) in limiter and controller; auth-attempts key prefixes defined as private constants in `AppServiceProvider`; tests for IP-only (no email) and case-insensitive email bucket.
 
 #### Account Deletion

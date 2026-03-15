@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\RestoreAccountController;
 use App\Http\Controllers\Web\Auth\PasswordResetController;
+use App\Http\Controllers\Web\Auth\RestoreAccountController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:web')->group(function () {

@@ -8,6 +8,16 @@ use Illuminate\Foundation\Http\FormRequest;
 class ForgotPasswordRequest extends FormRequest
 {
     /**
+     * Normalize input before validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'email' => strtolower(trim((string) $this->input('email', ''))),
+        ]);
+    }
+
+    /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool

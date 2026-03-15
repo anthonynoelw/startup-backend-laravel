@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ForgotPasswordRequest;
 use App\Http\Requests\Api\V1\LoginRequest;
+use App\Http\Requests\Api\V1\RegisterRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,14 +16,33 @@ use Illuminate\Validation\ValidationException;
 class AuthController extends Controller
 {
     /**
+     * Register a new user and return an API token.
+     */
+    public function register(RegisterRequest $request): JsonResponse
+    {
+        $validated = $request->validated();
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => $validated['password'],
+        ]);
+
+        $token = $user->createToken($validated['device_name'])->plainTextToken;
+
+        return response()->json([
+            'token' => $token,
+            'message' => __('Registration successful'),
+        ], 201);
+    }
+
+    /**
      * Authenticate the user and return an API token.
      */
     public function store(LoginRequest $request): JsonResponse
     {
         $validated = $request->validated();
-
-        $normalizedEmail = strtolower(trim($validated['email']));
-        $user = User::where('email', $normalizedEmail)->first();
+        $user = User::where('email', $validated['email'])->first();
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
             throw ValidationException::withMessages([
@@ -52,7 +72,7 @@ class AuthController extends Controller
         $validated = $request->validated();
 
         Password::sendResetLink([
-            'email' => strtolower(trim($validated['email'])),
+            'email' => $validated['email'],
         ]);
 
         return response()->json([

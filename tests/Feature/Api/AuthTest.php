@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -97,5 +98,172 @@ class AuthTest extends TestCase
             ->assertJsonPath('message', __('Logged out successfully'));
 
         $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_register_creates_user_and_returns_token(): void
+    {
+        $response = $this->postJson('/api/v1/register', [
+            'name' => 'Test User',
+            'email' => 'register@example.com',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+            'device_name' => 'test-device',
+        ]);
+
+        $response->assertStatus(201)
+            ->assertJsonStructure(['token', 'message'])
+            ->assertJsonPath('message', __('Registration successful'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'register@example.com',
+            'name' => 'Test User',
+        ]);
+
+        $user = User::where('email', 'register@example.com')->first();
+        $this->assertNotNull($user);
+        $this->assertEquals(RoleEnum::User, $user->role);
+
+        $token = $response->json('token');
+        $this->assertNotEmpty($token);
+
+        $checkResponse = $this->getJson('/api/v1/auth/check', [
+            'Authorization' => 'Bearer '.$token,
+        ]);
+        $checkResponse->assertOk()->assertJsonPath('valid', true);
+    }
+
+    public function test_register_returns_generic_error_when_email_already_exists(): void
+    {
+        User::factory()->create(['email' => 'existing@example.com']);
+
+        $response = $this->postJson('/api/v1/register', [
+            'name' => 'Test User',
+            'email' => 'existing@example.com',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+            'device_name' => 'test-device',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['registration'])
+            ->assertJsonPath('errors.registration.0', __('Registration failed. Please try again.'));
+
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_register_requires_valid_email(): void
+    {
+        $response = $this->postJson('/api/v1/register', [
+            'name' => 'Test User',
+            'email' => 'not-an-email',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+            'device_name' => 'test-device',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['email']);
+    }
+
+    public function test_register_requires_password_confirmation(): void
+    {
+        $response = $this->postJson('/api/v1/register', [
+            'name' => 'Test User',
+            'email' => 'register@example.com',
+            'password' => 'Password123!',
+            'password_confirmation' => 'DifferentPassword!',
+            'device_name' => 'test-device',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['password']);
+    }
+
+    public function test_register_requires_minimum_password_length(): void
+    {
+        $response = $this->postJson('/api/v1/register', [
+            'name' => 'Test User',
+            'email' => 'register@example.com',
+            'password' => 'short',
+            'password_confirmation' => 'short',
+            'device_name' => 'test-device',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['password']);
+    }
+
+    public function test_register_requires_all_fields(): void
+    {
+        $response = $this->postJson('/api/v1/register', []);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['name', 'email', 'password', 'device_name']);
+    }
+
+    public function test_register_normalizes_email_before_persisting(): void
+    {
+        $response = $this->postJson('/api/v1/register', [
+            'name' => 'Email Normalize',
+            'email' => '  Test+Register@Example.COM  ',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+            'device_name' => 'test-device',
+        ]);
+
+        $response->assertStatus(201);
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'test+register@example.com',
+        ]);
+    }
+
+    public function test_login_normalizes_email_before_authentication(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'normalize-login@example.com',
+            'password' => 'Password123!',
+        ]);
+
+        $response = $this->postJson('/api/v1/login', [
+            'email' => '  NORMALIZE-LOGIN@EXAMPLE.COM  ',
+            'password' => 'Password123!',
+            'device_name' => 'test-device',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('message', __('Login successful'));
+
+        $this->assertEquals('normalize-login@example.com', $user->fresh()->email);
+    }
+
+    public function test_forgot_password_normalizes_email_before_lookup(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create(['email' => 'forgot-normalize@example.com']);
+
+        $response = $this->postJson('/api/v1/forgot-password', [
+            'email' => '  FORGOT-NORMALIZE@EXAMPLE.COM  ',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('message', __('If your email exists in our system, a password reset link has been sent.'));
+
+        Notification::assertSentTo($user, ResetPassword::class);
+    }
+
+    public function test_register_is_rate_limited_after_repeated_attempts(): void
+    {
+        $request = fn () => $this
+            ->withServerVariables(['REMOTE_ADDR' => '10.20.30.40'])
+            ->postJson('/api/v1/register', [
+                'email' => 'throttle-register@example.com',
+            ]);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $request()->assertStatus(422);
+        }
+
+        $request()->assertStatus(429);
     }
 }
