@@ -38,7 +38,8 @@ class UserForm
 
                         return $record && $currentUser->id !== $record->id;
                     }),
-                DateTimePicker::make('email_verified_at'),
+                DateTimePicker::make('email_verified_at')
+                    ->readOnly(),
                 TextInput::make('password')
                     ->password()
                     ->required(fn (string $operation): bool => $operation === 'create')

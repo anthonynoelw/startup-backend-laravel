@@ -29,7 +29,16 @@
     "Please provide a valid email address.": "Please provide a valid email address.",
     "The password field is required.": "The password field is required.",
     "The password confirmation does not match.": "The password confirmation does not match.",
-    "The password confirmation field is required.":     "The password confirmation field is required.",
+    "The password confirmation field is required.": "The password confirmation field is required.",
     "Registration successful": "Registration successful",
-    "Registration failed. Please try again.": "Registration failed. Please try again."
+    "Registration failed. Please try again.": "Registration failed. Please try again.",
+    "If your account requires verification, a new verification email has been sent.": "If your account requires verification, a new verification email has been sent.",
+    "If your account requires verification, your email has been verified.": "If your account requires verification, your email has been verified.",
+    "Email verification completed": "Email verification completed",
+    "Your email has been verified. You can now return to the app.": "Your email has been verified. You can now return to the app.",
+    "The verification link is invalid or has expired.": "The verification link is invalid or has expired.",
+    "Verification link unavailable": "Verification link unavailable",
+    "Your email address is not verified.": "Your email address is not verified.",
+    "Unauthorized": "Unauthorized",
+    "Logged out successfully": "Logged out successfully"
 }

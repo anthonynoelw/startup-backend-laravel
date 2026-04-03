@@ -115,6 +115,46 @@ class UserAccountTest extends TestCase
         $response->assertUnauthorized();
     }
 
+    public function test_authenticated_user_can_check_email_verification_status_when_verified(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->getJson('/api/v1/user/account/email-verification');
+
+        $response->assertOk()
+            ->assertJson([
+                'email_verified' => true,
+            ]);
+
+        $this->assertIsString($response->json('email_verified_at'));
+        $this->assertSame(
+            $user->fresh()->email_verified_at?->toIso8601String(),
+            $response->json('email_verified_at')
+        );
+    }
+
+    public function test_authenticated_user_can_check_email_verification_status_when_unverified(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->getJson('/api/v1/user/account/email-verification');
+
+        $response->assertOk()
+            ->assertJson([
+                'email_verified' => false,
+                'email_verified_at' => null,
+            ]);
+    }
+
+    public function test_unauthenticated_user_cannot_check_email_verification_status(): void
+    {
+        $response = $this->getJson('/api/v1/user/account/email-verification');
+
+        $response->assertUnauthorized();
+    }
+
     public function test_deletion_returns_correct_retention_period(): void
     {
         config(['app.prune.soft_deleted_after_days' => 45]);

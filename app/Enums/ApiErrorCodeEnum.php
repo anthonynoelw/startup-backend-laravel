@@ -1,0 +1,14 @@
+<?php
+
+namespace App\Enums;
+
+enum ApiErrorCodeEnum: string
+{
+    case EMAIL_NOT_VERIFIED = 'EMAIL_NOT_VERIFIED';
+
+    case INVALID_SIGNATURE = 'INVALID_SIGNATURE';
+
+    case INVALID_VERIFICATION_LINK = 'INVALID_VERIFICATION_LINK';
+
+    case UNAUTHORIZED = 'UNAUTHORIZED';
+}

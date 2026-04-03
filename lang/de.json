@@ -31,5 +31,14 @@
     "The password confirmation does not match.": "Die Passwortbestätigung stimmt nicht überein.",
     "The password confirmation field is required.": "Das Passwortbestätigungsfeld ist erforderlich.",
     "Registration successful": "Registrierung erfolgreich",
-    "Registration failed. Please try again.": "Registrierung fehlgeschlagen. Bitte versuchen Sie es erneut."
+    "Registration failed. Please try again.": "Registrierung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "If your account requires verification, a new verification email has been sent.": "Wenn Ihr Konto eine Verifizierung benötigt, wurde eine neue Verifizierungs-E-Mail gesendet.",
+    "If your account requires verification, your email has been verified.": "Wenn Ihr Konto eine Verifizierung benötigt, wurde Ihre E-Mail-Adresse verifiziert.",
+    "Email verification completed": "E-Mail-Verifizierung abgeschlossen",
+    "Your email has been verified. You can now return to the app.": "Ihre E-Mail-Adresse wurde verifiziert. Sie können jetzt zur App zurückkehren.",
+    "The verification link is invalid or has expired.": "Der Verifizierungslink ist ungültig oder abgelaufen.",
+    "Verification link unavailable": "Verifizierungslink nicht verfügbar",
+    "Your email address is not verified.": "Ihre E-Mail-Adresse ist nicht verifiziert.",
+    "Unauthorized": "Nicht autorisiert",
+    "Logged out successfully": "Erfolgreich abgemeldet"
 }

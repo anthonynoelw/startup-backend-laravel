@@ -3,15 +3,25 @@
 namespace App\Providers;
 
 use App\Models\PersonalAccessToken;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
+    private const EMAIL_VERIFICATION_KEY_USER_MINUTE = 'email-verification:user-minute:';
+
+    private const EMAIL_VERIFICATION_KEY_USER_HOUR = 'email-verification:user-hour:';
+
+    private const EMAIL_VERIFICATION_KEY_IP_MINUTE = 'email-verification:ip-minute:';
+
     private const AUTH_ATTEMPTS_KEY_IP_MINUTE = 'ip-minute:';
 
     private const AUTH_ATTEMPTS_KEY_IP_HOUR = 'ip-hour:';
@@ -37,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureRateLimiting();
         $this->configurePasswordDefaults();
+        $this->configureEmailVerificationUrls();
     }
 
     private function configurePasswordDefaults(): void
@@ -83,6 +94,36 @@ class AppServiceProvider extends ServiceProvider
             }
 
             return $limits;
+        });
+
+        RateLimiter::for('email-verification', function (Request $request) {
+            $userId = $request->user()?->getAuthIdentifier();
+
+            if ($userId !== null) {
+                return [
+                    Limit::perMinute(3)->by(self::EMAIL_VERIFICATION_KEY_USER_MINUTE.$userId),
+                    Limit::perHour(10)->by(self::EMAIL_VERIFICATION_KEY_USER_HOUR.$userId),
+                ];
+            }
+
+            return Limit::perMinute(3)->by(self::EMAIL_VERIFICATION_KEY_IP_MINUTE.$request->ip());
+        });
+    }
+
+    private function configureEmailVerificationUrls(): void
+    {
+        VerifyEmail::createUrlUsing(function (object $notifiable): string {
+            $relativeSignedUrl = URL::temporarySignedRoute(
+                'verification.verify',
+                Carbon::now()->addMinutes(Config::get('auth.verification.expire', 60)),
+                [
+                    'id' => $notifiable->getKey(),
+                    'hash' => sha1($notifiable->getEmailForVerification()),
+                ],
+                absolute: false
+            );
+
+            return url($relativeSignedUrl);
         });
     }
 }

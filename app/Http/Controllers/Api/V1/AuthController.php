@@ -7,6 +7,7 @@ use App\Http\Requests\Api\V1\ForgotPasswordRequest;
 use App\Http\Requests\Api\V1\LoginRequest;
 use App\Http\Requests\Api\V1\RegisterRequest;
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -27,6 +28,8 @@ class AuthController extends Controller
             'email' => $validated['email'],
             'password' => $validated['password'],
         ]);
+
+        event(new Registered($user));
 
         $token = $user->createToken($validated['device_name'])->plainTextToken;
 
@@ -77,6 +80,22 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => __('If your email exists in our system, a password reset link has been sent.'),
+        ]);
+    }
+
+    /**
+     * Resend the email verification link for the authenticated user.
+     */
+    public function resendVerification(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user->hasVerifiedEmail()) {
+            $user->sendEmailVerificationNotification();
+        }
+
+        return response()->json([
+            'message' => __('If your account requires verification, a new verification email has been sent.'),
         ]);
     }
 

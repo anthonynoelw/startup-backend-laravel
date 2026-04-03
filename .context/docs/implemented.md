@@ -46,11 +46,12 @@ Configured in [app/Providers/AppServiceProvider.php](app/Providers/AppServicePro
 - **web** — 120/min by user ID or IP. Used on web routes (`routes/web.php`).
 - **filament** — 120/min by user ID or IP. Used by the Filament panel.
 - **auth-attempts** — 5/min and 15/h per IP, 5/min and 15/h per email when present. Used for API login, register, and web account restore.
+- **email-verification** — 3/min and 10/h per authenticated user ID, plus 3/min per IP when unauthenticated. Used on `POST /api/v1/email/verification-notification` (`verification.send`).
 - Rate limiting improvements: API login validated via `LoginRequest` Form Request; email normalized (trim + lower) in limiter and controller; auth-attempts key prefixes defined as private constants in `AppServiceProvider`; tests for IP-only (no email) and case-insensitive email bucket.
 
 #### Account Deletion
 
-- Deletion through API (`DELETE /api/v1/user/account`)
+- Deletion through API (`DELETE /api/v1/user/account`; requires verified email — see email verification below)
 - Users are soft deleted
 - Users get pruned after configurable retention (`MODEL_PRUNE_SOFT_DELETED_AFTER_DAYS`, default 30)
 - Confirmation email sent on deletion
@@ -78,3 +79,14 @@ Configured in [app/Providers/AppServiceProvider.php](app/Providers/AppServicePro
 ### Event Listeners
 
 - On password reset, all Sanctum tokens are revoked via `RevokeTokensOnPasswordReset` event listener (fires on `Illuminate\Auth\Events\PasswordReset`).
+- Email verification implemented for custom auth flow:
+    - `User` now implements `MustVerifyEmail`
+    - registration dispatches `Registered` event to send verification mail
+    - resend endpoint: `POST /api/v1/email/verification-notification` (`verification.send`) with `throttle:email-verification` (see **Rate limiting** → `email-verification`)
+    - boot / client check: `GET /api/v1/user/account/email-verification` (`user.account.email-verification`) — returns JSON `{ "email_verified": true|false }`; uses `auth:sanctum` + `role` only (no `verified` middleware) so apps can read state before calling verified-only routes
+    - verification link uses named route `verification.verify` with relative signed URLs (`signed:relative` on the web route, `VerifyEmail::createUrlUsing` in `AppServiceProvider`) for proxy-safe validation
+    - web handler: [app/Http/Controllers/Web/Auth/EmailVerificationController.php](app/Http/Controllers/Web/Auth/EmailVerificationController.php) + [app/Http/Requests/Web/Auth/EmailVerificationRequest.php](app/Http/Requests/Web/Auth/EmailVerificationRequest.php) (resolves user from route `id` / hash for token-based clients; JSON vs Blade success/invalid UX)
+    - browser success and invalid-link Blade pages: `resources/views/auth/verify-email-success.blade.php`, `verify-email-invalid.blade.php`
+    - **`verified` middleware** (Laravel `EnsureEmailIsVerified`) applies to: `GET /api/v1/user`, `POST /api/v1/logout`, `DELETE /api/v1/user/account`, `GET /api/v1/user/account/status` — not to the email-verification boot route or resend route
+    - API JSON errors for clients: [app/Enums/ApiErrorCodeEnum.php](app/Enums/ApiErrorCodeEnum.php) — machine-readable `code` on selected 403 responses via [bootstrap/app.php](bootstrap/app.php) (`HttpException` mapping for unverified email + role `Unauthorized`, `InvalidSignatureException` for bad/expired signed links); invalid verification link (hash/user mismatch) returns JSON with `INVALID_VERIFICATION_LINK` from `EmailVerificationRequest`
+    - Filament: `email_verified_at` on user form is **read-only** ([app/Filament/Resources/Users/Schemas/UserForm.php](app/Filament/Resources/Users/Schemas/UserForm.php))

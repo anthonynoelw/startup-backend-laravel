@@ -12,6 +12,25 @@ use Illuminate\Support\Facades\Mail;
 class UserAccountController extends Controller
 {
     /**
+     * Whether the authenticated user's email is verified (for app boot; callable before verified-only routes).
+     */
+    public function emailVerification(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user) {
+            return response()->json([
+                'message' => 'Unauthenticated',
+            ], 401);
+        }
+
+        return response()->json([
+            'email_verified' => $user->hasVerifiedEmail(),
+            'email_verified_at' => $user->hasVerifiedEmail() ? $user->email_verified_at?->toIso8601String() : null,
+        ]);
+    }
+
+    /**
      * Delete the authenticated user's account (soft delete).
      */
     public function destroy(Request $request): JsonResponse

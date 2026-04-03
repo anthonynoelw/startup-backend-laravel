@@ -17,14 +17,23 @@ Route::prefix('v1')->middleware(['throttle:api', 'language.negotiate'])->group(f
     });
 
     Route::middleware(['auth:sanctum', 'role:'.implode(',', RoleEnum::values())])->group(function () {
-        Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+        Route::get('/user/account/email-verification', [UserAccountController::class, 'emailVerification'])
+            ->name('user.account.email-verification');
 
-        Route::get('/user', fn (Request $request) => $request->user());
+        Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])
+            ->middleware('throttle:email-verification')
+            ->name('verification.send');
 
-        // Account management endpoints
-        Route::prefix('user/account')->group(function () {
-            Route::delete('/', [UserAccountController::class, 'destroy']);
-            Route::get('/status', [UserAccountController::class, 'status']);
+        Route::middleware('verified')->group(function () {
+            Route::get('/user', fn (Request $request) => $request->user());
+
+            Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+
+            // Account management endpoints
+            Route::prefix('user/account')->group(function () {
+                Route::delete('/', [UserAccountController::class, 'destroy']);
+                Route::get('/status', [UserAccountController::class, 'status']);
+            });
         });
     });
 });
