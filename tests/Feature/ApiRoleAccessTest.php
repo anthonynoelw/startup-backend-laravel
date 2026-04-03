@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ApiErrorCodeEnum;
 use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,6 +24,8 @@ class ApiRoleAccessTest extends TestCase
             ->middleware(['throttle:api', 'language.negotiate', 'auth:sanctum', 'role:'.implode(',', RoleEnum::values())])
             ->group(function (): void {
                 Route::get('/test/role-protected', fn (Request $request) => $request->user());
+                Route::get('/test/admin-only', fn () => response()->json(['restricted' => true]))
+                    ->middleware('role:admin');
             });
     }
 
@@ -68,5 +71,42 @@ class ApiRoleAccessTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonPath('id', $admin->id);
+    }
+
+    public function test_user_role_receives_forbidden_json_with_code_when_route_requires_admin(): void
+    {
+        $user = User::factory()->create(['role' => RoleEnum::User]);
+
+        Sanctum::actingAs($user);
+
+        $response = $this->getJson('/api/v1/test/admin-only');
+
+        $response->assertStatus(403)
+            ->assertJsonPath('code', ApiErrorCodeEnum::UNAUTHORIZED->value)
+            ->assertJsonPath('message', __('Unauthorized'));
+    }
+
+    public function test_editor_receives_forbidden_json_with_code_when_route_requires_admin(): void
+    {
+        $editor = User::factory()->create(['role' => RoleEnum::Editor]);
+
+        Sanctum::actingAs($editor);
+
+        $response = $this->getJson('/api/v1/test/admin-only');
+
+        $response->assertStatus(403)
+            ->assertJsonPath('code', ApiErrorCodeEnum::UNAUTHORIZED->value);
+    }
+
+    public function test_admin_can_access_admin_only_test_route(): void
+    {
+        $admin = User::factory()->create(['role' => RoleEnum::Admin]);
+
+        Sanctum::actingAs($admin);
+
+        $response = $this->getJson('/api/v1/test/admin-only');
+
+        $response->assertOk()
+            ->assertJsonPath('restricted', true);
     }
 }

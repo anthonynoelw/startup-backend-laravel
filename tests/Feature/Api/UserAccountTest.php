@@ -155,6 +155,22 @@ class UserAccountTest extends TestCase
         $response->assertUnauthorized();
     }
 
+    public function test_email_verification_status_accepts_bearer_token(): void
+    {
+        $user = User::factory()->unverified()->create();
+        $token = $user->createToken('mobile')->plainTextToken;
+
+        $response = $this->getJson('/api/v1/user/account/email-verification', [
+            'Authorization' => 'Bearer '.$token,
+        ]);
+
+        $response->assertOk()
+            ->assertJson([
+                'email_verified' => false,
+                'email_verified_at' => null,
+            ]);
+    }
+
     public function test_deletion_returns_correct_retention_period(): void
     {
         config(['app.prune.soft_deleted_after_days' => 45]);

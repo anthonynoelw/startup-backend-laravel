@@ -10,6 +10,7 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -224,9 +225,53 @@ class AuthTest extends TestCase
         $response = $this->getJson($verificationUrl);
 
         $response->assertStatus(403)
-            ->assertJsonPath('message', __('The verification link is invalid or has expired.'));
+            ->assertJsonPath('message', __('The verification link is invalid or has expired.'))
+            ->assertJsonPath('code', ApiErrorCodeEnum::INVALID_VERIFICATION_LINK->value);
 
         $this->assertNull($user->fresh()->email_verified_at);
+    }
+
+    public function test_json_request_gets_403_with_invalid_signature_code_for_expired_verification_link(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->subMinute(),
+            [
+                'id' => $user->getKey(),
+                'hash' => sha1($user->getEmailForVerification()),
+            ],
+            absolute: false
+        );
+
+        $response = $this->getJson($verificationUrl);
+
+        $response->assertStatus(403)
+            ->assertJsonPath('message', __('The verification link is invalid or has expired.'))
+            ->assertJsonPath('code', ApiErrorCodeEnum::INVALID_SIGNATURE->value);
+
+        $this->assertNull($user->fresh()->email_verified_at);
+    }
+
+    public function test_json_request_gets_invalid_link_code_when_verification_user_id_not_found(): void
+    {
+        $unknownId = (string) Str::ulid();
+
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            [
+                'id' => $unknownId,
+                'hash' => sha1('any@example.com'),
+            ],
+            absolute: false
+        );
+
+        $response = $this->getJson($verificationUrl);
+
+        $response->assertStatus(403)
+            ->assertJsonPath('code', ApiErrorCodeEnum::INVALID_VERIFICATION_LINK->value);
     }
 
     public function test_user_sees_invalid_screen_for_expired_verification_link(): void
@@ -262,7 +307,51 @@ class AuthTest extends TestCase
         ]);
 
         $response->assertStatus(403)
+            ->assertJsonPath('code', ApiErrorCodeEnum::EMAIL_NOT_VERIFIED->value)
+            ->assertJsonPath('message', __('Your email address is not verified.'));
+    }
+
+    public function test_unverified_user_gets_german_message_when_accept_language_is_de(): void
+    {
+        $user = User::factory()->unverified()->create();
+        $token = $user->createToken('test-device')->plainTextToken;
+
+        $response = $this->getJson('/api/v1/user/account/status', [
+            'Authorization' => 'Bearer '.$token,
+            'Accept-Language' => 'de,en;q=0.8',
+        ]);
+
+        $response->assertStatus(403)
+            ->assertJsonPath('code', ApiErrorCodeEnum::EMAIL_NOT_VERIFIED->value)
+            ->assertJsonPath('message', 'Ihre E-Mail-Adresse ist nicht verifiziert.');
+    }
+
+    public function test_unverified_user_cannot_access_get_user_route(): void
+    {
+        $user = User::factory()->unverified()->create();
+        $token = $user->createToken('test-device')->plainTextToken;
+
+        $response = $this->getJson('/api/v1/user', [
+            'Authorization' => 'Bearer '.$token,
+        ]);
+
+        $response->assertStatus(403)
             ->assertJsonPath('code', ApiErrorCodeEnum::EMAIL_NOT_VERIFIED->value);
+    }
+
+    public function test_unverified_user_cannot_logout_via_api(): void
+    {
+        $user = User::factory()->unverified()->create();
+        $token = $user->createToken('test-device')->plainTextToken;
+
+        $response = $this->postJson('/api/v1/logout', [], [
+            'Authorization' => 'Bearer '.$token,
+        ]);
+
+        $response->assertStatus(403)
+            ->assertJsonPath('code', ApiErrorCodeEnum::EMAIL_NOT_VERIFIED->value);
+
+        $this->assertDatabaseCount('personal_access_tokens', 1);
     }
 
     public function test_verified_user_can_access_verified_account_routes(): void
@@ -275,6 +364,20 @@ class AuthTest extends TestCase
         ]);
 
         $response->assertOk();
+    }
+
+    public function test_verified_user_can_fetch_current_user_via_api(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('test-device')->plainTextToken;
+
+        $response = $this->getJson('/api/v1/user', [
+            'Authorization' => 'Bearer '.$token,
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('id', $user->id)
+            ->assertJsonPath('email', $user->email);
     }
 
     public function test_authenticated_user_can_logout_and_token_is_revoked(): void
