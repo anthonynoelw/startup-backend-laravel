@@ -50,7 +50,7 @@ class RegisterRequest extends FormRequest
     {
         $validator->after(function (Validator $validator): void {
             $email = (string) $this->input('email', '');
-            if ($email !== '' && User::where('email', $email)->exists()) {
+            if ($email !== '' && User::withTrashed()->where('email', $email)->exists()) {
                 $validator->errors()->add('registration', __('Registration failed. Please try again.'));
             }
         });

@@ -449,6 +449,26 @@ class AuthTest extends TestCase
         $this->assertDatabaseCount('users', 1);
     }
 
+    public function test_register_returns_generic_error_when_email_exists_only_on_soft_deleted_user(): void
+    {
+        $user = User::factory()->create(['email' => 'soft-deleted@example.com']);
+        $user->delete();
+
+        $response = $this->postJson('/api/v1/register', [
+            'name' => 'Test User',
+            'email' => 'soft-deleted@example.com',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+            'device_name' => 'test-device',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonValidationErrors(['registration'])
+            ->assertJsonPath('errors.registration.0', __('Registration failed. Please try again.'));
+
+        $this->assertDatabaseCount('users', 1);
+    }
+
     public function test_register_requires_valid_email(): void
     {
         $response = $this->postJson('/api/v1/register', [

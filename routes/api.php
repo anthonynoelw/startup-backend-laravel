@@ -19,11 +19,13 @@ Route::prefix('v1')->middleware(['throttle:api', 'language.negotiate'])->group(f
     });
 
     Route::middleware(['auth:sanctum', 'role:'.implode(',', RoleEnum::values())])->group(function () {
-        Route::get('/user/account/email-verification', [UserAccountController::class, 'emailVerification'])->name('user.account.email-verification');
 
+        // Email verification endpoints
+        Route::get('/user/account/email-verification', [UserAccountController::class, 'emailVerification'])->name('user.account.email-verification');
         Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])->middleware('throttle:email-verification')->name('verification.send');
 
         Route::middleware('verified')->group(function () {
+            //test user endpoint removed later on
             Route::get('/user', fn (Request $request) => $request->user());
 
             Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
