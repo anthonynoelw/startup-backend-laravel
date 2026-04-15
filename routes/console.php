@@ -14,7 +14,11 @@ Artisan::command('inspire', function () {
  * Runs daily at 2:00 AM to permanently delete soft-deleted records
  * that are older than the configured retention period.
  */
-Schedule::command('model:prune')->daily()->at('02:00');
+Schedule::command('model:prune')
+    ->daily()
+    ->at('02:00')
+    ->withoutOverlapping()
+    ->onOneServer();
 
 /**
  * Send warning emails to users N days before permanent deletion.
@@ -23,4 +27,8 @@ Schedule::command('model:prune')->daily()->at('02:00');
  */
 Schedule::command('users:send-deletion-warnings', [
     '--days' => config('app.prune.warning_days_before_deletion', 7),
-])->daily()->at('09:00');
+])
+    ->daily()
+    ->at('09:00')
+    ->withoutOverlapping()
+    ->onOneServer();
