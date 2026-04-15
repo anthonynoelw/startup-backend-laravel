@@ -5,23 +5,24 @@ namespace Database\Seeders;
 use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class RoleSeeder extends Seeder
 {
     /**
      * Seed role-assigned users for development and testing.
      *
-     * Admin: admin@example.com / password
-     * Editor: editor@example.com / password
-     * User: user@example.com / password
+     * Password is loaded from config('app.seeders.default_user_password').
      */
     public function run(): void
     {
+        $defaultUserPassword = config('app.seeders.default_user_password');
+
         User::query()->updateOrCreate(
-            ['email' => 'rene.zehl@ayatmedia.de'],
+            ['email' => 'admin@example.com'],
             [
-                'name' => 'Rene',
-                'password' => bcrypt('11111111'),
+                'name' => 'Admin',
+                'password' => Hash::make($defaultUserPassword),
                 'role' => RoleEnum::Admin,
             ]
         );
@@ -30,7 +31,7 @@ class RoleSeeder extends Seeder
             ['email' => 'editor@example.com'],
             [
                 'name' => 'Editor User',
-                'password' => bcrypt('11111111'),
+                'password' => Hash::make($defaultUserPassword),
                 'role' => RoleEnum::Editor,
             ]
         );
@@ -39,7 +40,7 @@ class RoleSeeder extends Seeder
             ['email' => 'user@example.com'],
             [
                 'name' => 'Regular User',
-                'password' => bcrypt('11111111'),
+                'password' => Hash::make($defaultUserPassword),
                 'role' => RoleEnum::User,
             ]
         );

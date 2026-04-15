@@ -153,4 +153,19 @@ return [
         'warning_days_before_deletion' => (int) env('MODEL_PRUNE_WARNING_DAYS_BEFORE_DELETION', 7),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Seeder Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Development and local seeders can use this password for demo users.
+    | Override it in your local environment and do not use weak defaults
+    | outside local development.
+    |
+    */
+
+    'seeders' => [
+        'default_user_password' => env('SEED_DEFAULT_USER_PASSWORD', 'ChangeMe123!'),
+    ],
+
 ];
