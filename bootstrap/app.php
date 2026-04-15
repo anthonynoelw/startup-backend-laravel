@@ -36,10 +36,6 @@ return Application::configure(basePath: dirname(__DIR__))
                     'message' => __('Your email address is not verified.'),
                     'code' => ApiErrorCodeEnum::EMAIL_NOT_VERIFIED->value,
                 ], 403),
-                'Unauthorized' => response()->json([
-                    'message' => __('Unauthorized'),
-                    'code' => ApiErrorCodeEnum::UNAUTHORIZED->value,
-                ], 403),
                 default => null,
             };
         });

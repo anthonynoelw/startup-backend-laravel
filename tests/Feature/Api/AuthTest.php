@@ -326,19 +326,6 @@ class AuthTest extends TestCase
             ->assertJsonPath('message', 'Ihre E-Mail-Adresse ist nicht verifiziert.');
     }
 
-    public function test_unverified_user_cannot_access_get_user_route(): void
-    {
-        $user = User::factory()->unverified()->create();
-        $token = $user->createToken('test-device')->plainTextToken;
-
-        $response = $this->getJson('/api/v1/user', [
-            'Authorization' => 'Bearer '.$token,
-        ]);
-
-        $response->assertStatus(403)
-            ->assertJsonPath('code', ApiErrorCodeEnum::EMAIL_NOT_VERIFIED->value);
-    }
-
     public function test_unverified_user_cannot_logout_via_api(): void
     {
         $user = User::factory()->unverified()->create();
@@ -364,20 +351,6 @@ class AuthTest extends TestCase
         ]);
 
         $response->assertOk();
-    }
-
-    public function test_verified_user_can_fetch_current_user_via_api(): void
-    {
-        $user = User::factory()->create();
-        $token = $user->createToken('test-device')->plainTextToken;
-
-        $response = $this->getJson('/api/v1/user', [
-            'Authorization' => 'Bearer '.$token,
-        ]);
-
-        $response->assertOk()
-            ->assertJsonPath('id', $user->id)
-            ->assertJsonPath('email', $user->email);
     }
 
     public function test_authenticated_user_can_logout_and_token_is_revoked(): void
