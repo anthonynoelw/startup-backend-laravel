@@ -1,6 +1,6 @@
 # Model Information
 
-Reference for new models: ULIDs and soft deletes with pruning. Full account lifecycle (API, emails, scheduling) → [account_lifecycle.md](.context/docs/account_lifecycle.md).
+Reference for new models: ULIDs and soft deletes with pruning.
 
 ---
 
@@ -8,7 +8,7 @@ Reference for new models: ULIDs and soft deletes with pruning. Full account life
 
 **Migration:** `ulid('id')->primary()`, `foreignUlid('...')->constrained()`, `softDeletes()`.  
 **Model:** `HasUlids`, `SoftDeletes`, `Prunable`; implement `prunable()` (and optionally `pruning()` for cleanup).  
-**Gotcha:** Use `foreignUlid()` for FKs to ULID models, not `foreignId()` / `unsignedBigInteger()`.
+**Gotcha:** Use `foreignUlid()` for FKs to ULID models, not `foreignId()` or `unsignedBigInteger()`.
 
 ---
 
@@ -50,4 +50,4 @@ class Post extends Model
 }
 ```
 
-**Config:** `.env` → `MODEL_PRUNE_SOFT_DELETED_AFTER_DAYS=30`. Implement `pruning()` for logging/cleanup before permanent delete (e.g. revoke tokens, delete related files). Pivot: `foreignUlid()` for both FKs. Polymorphic: `ulidMorphs('commentable')`.
+**Config:** `.env` → `MODEL_PRUNE_SOFT_DELETED_AFTER_DAYS=30`. Implement `pruning()` for cleanup before permanent delete. For pivots, use `foreignUlid()` for both FKs. For polymorphic relations, use `ulidMorphs('commentable')`.
