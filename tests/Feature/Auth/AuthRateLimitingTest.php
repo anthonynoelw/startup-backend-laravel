@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -55,7 +55,6 @@ class AuthRateLimitingTest extends TestCase
             ])->assertStatus(422);
         }
 
-        // Different email should still work (hasn't hit email+IP combo limit)
         $response = $this->postJson('/api/v1/login', [
             'email' => 'b@example.com',
             'password' => 'wrong',
@@ -64,7 +63,6 @@ class AuthRateLimitingTest extends TestCase
 
         $response->assertStatus(422);
 
-        // But 6th request from same IP should be blocked by IP-only limit
         $response = $this->postJson('/api/v1/login', [
             'email' => 'c@example.com',
             'password' => 'wrong',
@@ -213,7 +211,6 @@ class AuthRateLimitingTest extends TestCase
     {
         User::factory()->create(['email' => 'hourly@example.com', 'password' => bcrypt('pw')]);
 
-        // 15 attempts over 3 minute windows (to avoid 5/min IP limit)
         for ($window = 0; $window < 3; $window++) {
             for ($i = 0; $i < 5; $i++) {
                 $this->postJson('/api/v1/login', [
@@ -227,7 +224,6 @@ class AuthRateLimitingTest extends TestCase
             }
         }
 
-        // 16th attempt within the hour should be blocked by hourly limit
         $response = $this->postJson('/api/v1/login', [
             'email' => 'hourly@example.com',
             'password' => 'wrong',
@@ -246,7 +242,6 @@ class AuthRateLimitingTest extends TestCase
             ]);
         }
 
-        // 15 attempts from same IP over 3 minute windows (different emails to avoid email hourly limit)
         for ($window = 0; $window < 3; $window++) {
             for ($i = 1; $i <= 5; $i++) {
                 $n = $window * 5 + $i;
@@ -261,7 +256,6 @@ class AuthRateLimitingTest extends TestCase
             }
         }
 
-        // 16th attempt from same IP within the hour should be blocked by IP hourly limit
         User::factory()->create(['email' => 'iphour16@example.com', 'password' => bcrypt('pw')]);
         $response = $this->postJson('/api/v1/login', [
             'email' => 'iphour16@example.com',

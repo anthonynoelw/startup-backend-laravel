@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Authorization;
 
 use App\Enums\RoleEnum;
 use App\Models\User;

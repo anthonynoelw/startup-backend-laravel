@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Lifecycle;
 
 use App\Mail\AccountDeletionWarningNotification;
 use App\Models\User;
@@ -25,7 +25,6 @@ class SendDeletionWarningEmailsTest extends TestCase
         config(['app.prune.soft_deleted_after_days' => 30]);
         config(['app.prune.warning_days_before_deletion' => 7]);
 
-        // Exactly 7 days before prune = deleted (30 - 7) = 23 days ago → gets email
         $userSevenDaysBefore = User::factory()->create(['email' => 'seven@example.com']);
         $userSevenDaysBefore->deleted_at = now()->subDays(23)->startOfDay();
         $userSevenDaysBefore->saveQuietly();
@@ -42,7 +41,6 @@ class SendDeletionWarningEmailsTest extends TestCase
         config(['app.prune.soft_deleted_after_days' => 30]);
         config(['app.prune.warning_days_before_deletion' => 7]);
 
-        // 6 days before prune = deleted 24 days ago → not in the "7 days before" window → no email
         $userSixDaysBefore = User::factory()->create(['email' => 'six@example.com']);
         $userSixDaysBefore->deleted_at = now()->subDays(24)->startOfDay();
         $userSixDaysBefore->saveQuietly();
@@ -59,7 +57,6 @@ class SendDeletionWarningEmailsTest extends TestCase
         config(['app.prune.soft_deleted_after_days' => 30]);
         config(['app.prune.warning_days_before_deletion' => 7]);
 
-        // 8 days before prune = deleted 22 days ago → not in the "7 days before" window → no email
         $userEightDaysBefore = User::factory()->create(['email' => 'eight@example.com']);
         $userEightDaysBefore->deleted_at = now()->subDays(22)->startOfDay();
         $userEightDaysBefore->saveQuietly();
@@ -83,7 +80,6 @@ class SendDeletionWarningEmailsTest extends TestCase
     {
         config(['app.prune.soft_deleted_after_days' => 30]);
 
-        // With --days=3: only users deleted (30 - 3) = 27 days ago get the email
         $user = User::factory()->create(['email' => 'three@example.com']);
         $user->deleted_at = now()->subDays(27)->startOfDay();
         $user->saveQuietly();

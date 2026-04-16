@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Api;
 
 use App\Enums\ApiErrorCodeEnum;
 use App\Enums\RoleEnum;

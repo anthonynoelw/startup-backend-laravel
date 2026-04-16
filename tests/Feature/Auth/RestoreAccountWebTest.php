@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Auth;
 
 use App\Mail\AccountDeletedNotification;
 use App\Mail\AccountDeletionWarningNotification;
@@ -137,6 +137,16 @@ class RestoreAccountWebTest extends TestCase
         $response->assertSessionHasErrors(['email', 'password']);
     }
 
+    public function test_api_restore_route_no_longer_exists(): void
+    {
+        $response = $this->postJson('/api/v1/user/account/restore', [
+            'email' => 'test@example.com',
+            'password' => 'password123',
+        ]);
+
+        $response->assertNotFound();
+    }
+
     public function test_deletion_email_contains_web_restore_link(): void
     {
         $user = User::factory()->create();
@@ -175,15 +185,5 @@ class RestoreAccountWebTest extends TestCase
         $response->assertOk();
         $response->assertSee('name="email"', false);
         $response->assertSee('name="password"', false);
-    }
-
-    public function test_api_restore_route_no_longer_exists(): void
-    {
-        $response = $this->postJson('/api/v1/user/account/restore', [
-            'email' => 'test@example.com',
-            'password' => 'password123',
-        ]);
-
-        $response->assertNotFound();
     }
 }

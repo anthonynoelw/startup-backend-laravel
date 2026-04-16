@@ -1,11 +1,12 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Lifecycle;
 
 use App\Enums\RoleEnum;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Symfony\Component\Uid\Ulid;
 use Tests\TestCase;
 
 class UserUlidTest extends TestCase
@@ -39,7 +40,7 @@ class UserUlidTest extends TestCase
     public function test_ulid_is_sortable_by_creation_time(): void
     {
         $firstUser = User::factory()->create();
-        sleep(1); // Ensure different timestamps
+        sleep(1);
         $secondUser = User::factory()->create();
 
         $users = User::orderBy('id')->get();
@@ -51,7 +52,7 @@ class UserUlidTest extends TestCase
     public function test_ulid_timestamp_can_be_extracted(): void
     {
         $user = User::factory()->create();
-        $ulid = \Symfony\Component\Uid\Ulid::fromString($user->id);
+        $ulid = Ulid::fromString($user->id);
 
         $timestamp = $ulid->getDateTime()->getTimestamp();
         $datetime = $ulid->getDateTime();
@@ -124,7 +125,6 @@ class UserUlidTest extends TestCase
         $user1 = User::factory()->create();
         $user2 = User::factory()->create();
 
-        // ULIDs are not sequential, so appending characters won't find related records
         $this->assertNotEquals($user1->id.'1', $user2->id);
         $this->assertNull(User::find($user1->id.'1'));
     }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Api;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -12,8 +12,6 @@ class ApiLocaleNegotiationTest extends TestCase
 
     public function test_api_uses_german_locale_from_accept_language_header(): void
     {
-        $user = User::factory()->create();
-
         $response = $this->postJson('/api/v1/login', [
             'email' => 'invalid@example.com',
             'password' => 'wrongpassword',
@@ -24,8 +22,6 @@ class ApiLocaleNegotiationTest extends TestCase
 
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['email']);
-
-        // Check that the error message is in German
         $errorMessage = $response->json('errors.email.0');
         $this->assertEquals('Die angegebenen Anmeldedaten sind falsch.', $errorMessage);
     }
@@ -43,7 +39,6 @@ class ApiLocaleNegotiationTest extends TestCase
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['email']);
 
-        // Check that the error message is in English
         $errorMessage = $response->json('errors.email.0');
         $this->assertEquals('The provided credentials are incorrect.', $errorMessage);
     }
@@ -61,7 +56,6 @@ class ApiLocaleNegotiationTest extends TestCase
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['email']);
 
-        // Should fall back to English (default)
         $errorMessage = $response->json('errors.email.0');
         $this->assertEquals('The provided credentials are incorrect.', $errorMessage);
     }
@@ -77,8 +71,6 @@ class ApiLocaleNegotiationTest extends TestCase
         ]);
 
         $response->assertStatus(422);
-
-        // Should use German (highest quality of supported languages)
         $errorMessage = $response->json('errors.email.0');
         $this->assertEquals('Die angegebenen Anmeldedaten sind falsch.', $errorMessage);
     }
@@ -94,8 +86,6 @@ class ApiLocaleNegotiationTest extends TestCase
         ]);
 
         $response->assertStatus(422);
-
-        // Should match 'de' from 'de-DE'
         $errorMessage = $response->json('errors.email.0');
         $this->assertEquals('Die angegebenen Anmeldedaten sind falsch.', $errorMessage);
     }
@@ -109,8 +99,6 @@ class ApiLocaleNegotiationTest extends TestCase
         ]);
 
         $response->assertStatus(422);
-
-        // Should use default English
         $errorMessage = $response->json('errors.email.0');
         $this->assertEquals('The provided credentials are incorrect.', $errorMessage);
     }
@@ -128,7 +116,6 @@ class ApiLocaleNegotiationTest extends TestCase
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['email', 'password', 'device_name']);
 
-        // Check German validation messages
         $errors = $response->json('errors');
         $this->assertStringContainsString('E-Mail', $errors['email'][0]);
         $this->assertStringContainsString('erforderlich', $errors['password'][0]);
@@ -137,7 +124,7 @@ class ApiLocaleNegotiationTest extends TestCase
 
     public function test_successful_login_message_in_german(): void
     {
-        $user = User::factory()->create([
+        User::factory()->create([
             'email' => 'test@example.com',
             'password' => bcrypt('password123'),
         ]);
@@ -157,7 +144,7 @@ class ApiLocaleNegotiationTest extends TestCase
 
     public function test_successful_login_message_in_english(): void
     {
-        $user = User::factory()->create([
+        User::factory()->create([
             'email' => 'test@example.com',
             'password' => bcrypt('password123'),
         ]);
@@ -201,8 +188,6 @@ class ApiLocaleNegotiationTest extends TestCase
         ]);
 
         $response->assertStatus(422);
-
-        // Should use German (highest quality supported language, q=0.8/0.7)
         $errorMessage = $response->json('errors.email.0');
         $this->assertEquals('Die angegebenen Anmeldedaten sind falsch.', $errorMessage);
     }
